@@ -1,0 +1,165 @@
+import 'dart:io';
+
+// Задание 1. Класс Book
+class Book {
+  String title;
+  String author;
+  int year;
+  bool isAvailable;
+
+  // Конструктор
+  Book(this.title, this.author, this.year, {this.isAvailable = true});
+
+  // Метод вывода информации
+    print('Автор: $author');
+    print('Год выпуска: $year');
+    print('Статус: ${isAvailable ? "Доступна" : "Выдана"}');
+    print('----------------------------');
+  }
+}
+
+// Задание 3. Поиск книги
+Book? findBook(List<Book> books, String title) {
+  for (Book book in books) {
+    if (book.title.toLowerCase() == title.toLowerCase()) {
+      return book;
+    }
+  }
+  return null;
+}
+
+// Задание 4. Выдача книги
+void borrowBook(Book? book) {
+  if (book == null) {
+    print('Книга не найдена!');
+  } else if (book.isAvailable) {
+    book.isAvailable = false;
+    print('Книга успешно выдана!');
+  } else {
+    print('Книга уже выдана!');
+  }
+}
+
+// Возврат книги
+void returnBook(Book? book) {
+  if (book == null) {
+    print('Книга не найдена!');
+  } else if (!book.isAvailable) {
+    book.isAvailable = true;
+    print('Книга успешно возвращена!');
+  } else {
+    print('Книга уже находится в библиотеке!');
+  }
+}
+
+// Дополнительное задание. Добавление книги
+void addBook(List<Book> books) {
+  print('Введите название книги:');
+  String title = stdin.readLineSync() ?? '';
+
+  print('Введите автора:');
+  String author = stdin.readLineSync() ?? '';
+
+  print('Введите год выпуска:');
+  int? year = int.tryParse(stdin.readLineSync() ?? '');
+
+  if (title.trim().isEmpty || author.trim().isEmpty) {
+    print('Ошибка: название и автор не должны быть пустыми!');
+    return;
+  }
+
+  if (year == null || year <= 0 || year > DateTime.now().year) {
+    print('Ошибка: некорректный год выпуска!');
+    return;
+  }
+
+  books.add(Book(title, author, year));
+  print('Книга успешно добавлена!');
+}
+
+// Основная программа
+void main() {
+  // Задание 2. Каталог книг
+  List<Book> books = [
+    Book('Война и мир', 'Лев Толстой', 1869),
+    Book('Преступление и наказание', 'Федор Достоевский', 1866),
+    Book('Мастер и Маргарита', 'Михаил Булгаков', 1967),
+    Book('Гарри Поттер', 'Джоан Роулинг', 1997),
+    Book('Маленький принц', 'Антуан де Сент-Экзюпери', 1943),
+  ];
+
+  bool running = true;
+
+  // Задание 5. Консольное меню
+  while (running) {
+    print('\n===== БИБЛИОТЕКА =====');
+    print('1. Показать все книги');
+    print('2. Найти книгу');
+    print('3. Выдать книгу');
+    print('4. Вернуть книгу');
+    print('5. Добавить новую книгу');
+    print('6. Выход');
+    print('=====================');
+    print('Выберите действие:');
+
+    // Задание 6. Обработка ошибок ввода
+    int? choice = int.tryParse(stdin.readLineSync() ?? '');
+
+    if (choice == null) {
+      print('Ошибка! Введите число.');
+      continue;
+    }
+
+    switch (choice) {
+      case 1:
+        print('\n=== СПИСОК КНИГ ===');
+
+        for (Book book in books) {
+          book.showInfo();
+        }
+        break;
+
+      case 2:
+        print('Введите название книги:');
+        String title = stdin.readLineSync() ?? '';
+
+        Book? book = findBook(books, title);
+
+        if (book != null) {
+          print('\nКнига найдена:');
+          book.showInfo();
+        } else {
+          print('Книга не найдена!');
+        }
+        break;
+
+      case 3:
+        print('Введите название книги для выдачи:');
+        String title = stdin.readLineSync() ?? '';
+
+        Book? book = findBook(books, title);
+        borrowBook(book);
+        break;
+
+      case 4:
+        print('Введите название книги для возврата:');
+        String title = stdin.readLineSync() ?? '';
+
+        Book? book = findBook(books, title);
+        returnBook(book);
+        break;
+
+      case 5:
+        addBook(books);
+        break;
+
+      case 6:
+        running = false;
+        print('Программа завершена. До свидания!');
+        break;
+
+      default:
+        print('Ошибка! Такого пункта меню не существует.');
+    }
+  }
+}
